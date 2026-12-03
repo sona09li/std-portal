@@ -6,7 +6,7 @@ import authRoutes from "./routes/auth.js";
 import studentRoutes from "./routes/students.js";
 import requireAuth from "./middleware/auth.js";
 
-const requiredEnvironment = ["PORT", "MONGO_URI", "JWT_SECRET"];
+const requiredEnvironment = ["MONGO_URI", "JWT_SECRET"];
 for (const name of requiredEnvironment) {
   if (!process.env[name]) throw new Error(`${name} must be configured.`);
 }
@@ -31,7 +31,7 @@ function logMongoError(error) {
   }
 }
 
-const port = Number(process.env.PORT);
+const port = Number(process.env.PORT || 5000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be a valid port number.");
 }
@@ -89,6 +89,10 @@ try {
   process.exit(1);
 }
 
-app.listen(port, () => {
-  console.log(`Student Management API listening on port ${port}`);
-});
+export default app;
+
+if (!process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`Student Management API listening on port ${port}`);
+  });
+}
